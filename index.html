@@ -11,34 +11,53 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Outfit:wght@400;600;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-    <link rel="stylesheet" href="index-light-v3.css">
+    <link rel="stylesheet" href="index.css">
     <!-- Deferred Application Scripts for performance -->
     <script src="firebase-config.js" defer></script>
-    <script src="app-light-v3.js" defer></script>
+    <script src="app.js" defer></script>
 </head>
 <body>
     <!-- 0. Hidden H1 for SEO and screen-reader accessibility -->
     <h1 class="sr-only">CareSync - Premium Senior Health & Medication Companion</h1>
     <!-- 1. Dribbble-Style Authentication Overlay Card (Email/Pass & Google) -->
     <div class="login-screen-overlay" id="login-screen" aria-modal="true" role="dialog" aria-labelledby="auth-card-title">
+        <!-- Floating background art layer -->
+        <div class="login-bg-art">
+            <div class="login-bg-pill login-bg-pill-1"></div>
+            <div class="login-bg-pill login-bg-pill-2"></div>
+            <div class="login-bg-pill login-bg-pill-3"></div>
+            <div class="login-bg-cross login-bg-cross-1">+</div>
+            <div class="login-bg-cross login-bg-cross-2">+</div>
+            <!-- SVG Heart outline 1 -->
+            <svg class="login-bg-heart login-bg-heart-1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.03)" stroke-width="1.5">
+                <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+            </svg>
+            <!-- SVG Heart outline 2 -->
+            <svg class="login-bg-heart login-bg-heart-2" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.03)" stroke-width="1.5">
+                <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+            </svg>
+        </div>
         <div class="login-card-content">
-            <span class="login-logo-icon">🔒</span>
-            <h2 id="auth-card-title">CareSync Portal</h2>
-            <p class="login-desc">Sign in or register your account to start tracking medications in real-time.</p>
-
-            <!-- Tab selector -->
-            <div class="auth-tabs-row" style="display: flex; gap: 8px; margin-bottom: 20px; background: rgba(0,0,0,0.2); padding: 4px; border-radius: 12px; border: 2px solid var(--color-border);">
-                <button class="auth-tab-btn active" id="btn-tab-google" aria-label="Switch to Google login" style="flex: 1; padding: 10px; font-size: 16px; border-radius: 8px;">Google</button>
-                <button class="auth-tab-btn" id="btn-tab-email" aria-label="Switch to Email login" style="flex: 1; padding: 10px; font-size: 16px; border-radius: 8px;">Email</button>
-                <button class="auth-tab-btn" id="btn-tab-phone" aria-label="Switch to Phone & PIN login" style="flex: 1; padding: 10px; font-size: 16px; border-radius: 8px;">Phone & PIN</button>
+            <div class="login-brand-row">
+                <h2 id="auth-card-title" class="login-brand-name">Care<span class="logo-accent">Sync</span></h2>
+                <p class="login-brand-tagline">Your health, together.</p>
             </div>
 
-            <!-- Tab 1: Google Login -->
+            <!-- Tab 1: Google Login (Prominent primary option) -->
             <div class="auth-form-container" id="form-google-container">
-                <p class="login-desc" style="font-size: 18px; margin-bottom: 20px;">One-click secure sign-in with your Google account.</p>
-                <button class="google-auth-btn" id="btn-google-login" type="button" aria-label="Sign in with Google" style="width: 100%; padding: 14px; font-size: 18px; border-radius: 12px;">
-                    <span class="google-logo-icon">G</span> Sign in with Google
+                <p class="login-desc" style="font-size: 18px; margin-bottom: 20px; text-align: center;">One-click secure sign-in with your Google account.</p>
+                <button class="google-auth-btn" id="btn-google-login" type="button" aria-label="Sign in with Google" style="width: 100%; padding: 16px; font-size: 20px; border-radius: 12px; font-weight: bold; background: var(--color-primary); color: white; border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 56px; margin-bottom: 24px; transition: background-color 0.2s;">
+                    <span class="google-logo-icon" style="font-weight: 800;">G</span> Sign in with Google
                 </button>
+
+                <div style="text-align: center; font-size: 16px; color: var(--text-secondary);">
+                    Or sign in using other methods:
+                    <div style="margin-top: 10px; display: flex; justify-content: center; gap: 16px; align-items: center;">
+                        <a href="javascript:void(0)" id="btn-tab-email" style="color: var(--color-primary); font-weight: 600; text-decoration: underline;">Email & Password</a>
+                        <span style="color: rgba(255,255,255,0.2);">|</span>
+                        <a href="javascript:void(0)" id="btn-tab-phone" style="color: var(--color-primary); font-weight: 600; text-decoration: underline;">Phone & PIN</a>
+                    </div>
+                </div>
             </div>
 
             <!-- Tab 2: Email & Password -->
@@ -46,16 +65,19 @@
                 <form id="form-email-auth" onsubmit="return false;">
                     <div class="form-group" style="margin-bottom: 12px;">
                         <label for="input-email-address">Email Address</label>
-                        <input type="email" id="input-email-address" placeholder="name@domain.com" style="width: 100%; font-size: 18px; padding: 12px; border-radius: 12px; background: rgba(0,0,0,0.3); border: 2px solid var(--color-border); color: #fff;">
+                        <input type="email" id="input-email-address" placeholder="name@domain.com" style="width: 100%; font-size: 18px; padding: 12px; border-radius: 12px; background: rgba(255,255,255,0.09); border: 2px solid rgba(255,255,255,0.15); color: #fff;">
                     </div>
                     <div class="form-group" style="margin-bottom: 16px;">
                         <label for="input-email-password">Password</label>
-                        <input type="password" id="input-email-password" placeholder="At least 6 characters" style="width: 100%; font-size: 18px; padding: 12px; border-radius: 12px; background: rgba(0,0,0,0.3); border: 2px solid var(--color-border); color: #fff;">
+                        <input type="password" id="input-email-password" placeholder="At least 6 characters" style="width: 100%; font-size: 18px; padding: 12px; border-radius: 12px; background: rgba(255,255,255,0.09); border: 2px solid rgba(255,255,255,0.15); color: #fff;">
                     </div>
 
                     <div style="display: flex; gap: 12px; margin-bottom: 8px;">
                         <button type="button" class="auth-submit-btn" id="btn-email-login" style="flex: 1; padding: 12px; font-size: 18px; border-radius: 12px;">Log In</button>
                         <button type="button" class="auth-submit-btn" id="btn-email-register" style="flex: 1; padding: 12px; font-size: 18px; border-radius: 12px; background: transparent; border: 2px solid var(--color-primary); color: var(--color-primary);">Register</button>
+                    </div>
+                    <div style="margin-top: 20px; text-align: center;">
+                        <a href="javascript:void(0)" class="btn-tab-google-class" id="btn-tab-google" style="color: var(--color-primary); font-weight: 600; text-decoration: underline; font-size: 16px;">← Back to Google Sign In</a>
                     </div>
                 </form>
             </div>
@@ -65,11 +87,11 @@
                 <form id="form-phone-auth" onsubmit="return false;">
                     <div class="form-group" style="margin-bottom: 12px;">
                         <label for="input-phone-number">Mobile Number</label>
-                        <input type="tel" id="input-phone-number" placeholder="e.g. 9876543210" style="width: 100%; font-size: 18px; padding: 12px; border-radius: 12px; background: rgba(0,0,0,0.3); border: 2px solid var(--color-border); color: #fff;">
+                        <input type="tel" id="input-phone-number" placeholder="e.g. 9876543210" style="width: 100%; font-size: 18px; padding: 12px; border-radius: 12px; background: rgba(255,255,255,0.09); border: 2px solid rgba(255,255,255,0.15); color: #fff;">
                     </div>
                     <div class="form-group" style="margin-bottom: 16px;">
                         <label for="input-phone-pin">PIN or Password</label>
-                        <input type="password" id="input-phone-pin" placeholder="PIN code (Min 6 digits)" style="width: 100%; font-size: 18px; padding: 12px; border-radius: 12px; background: rgba(0,0,0,0.3); border: 2px solid var(--color-border); color: #fff;">
+                        <input type="password" id="input-phone-pin" placeholder="PIN code (Min 6 digits)" style="width: 100%; font-size: 18px; padding: 12px; border-radius: 12px; background: rgba(255,255,255,0.09); border: 2px solid rgba(255,255,255,0.15); color: #fff;">
                     </div>
 
                     <div style="display: flex; gap: 12px; margin-bottom: 8px;">
@@ -77,6 +99,9 @@
                         <button type="button" class="auth-submit-btn" id="btn-phone-register" style="flex: 1; padding: 12px; font-size: 18px; border-radius: 12px; background: transparent; border: 2px solid var(--color-primary); color: var(--color-primary);">Register</button>
                     </div>
                     <p style="font-size: 14px; color: var(--text-muted); text-align: center; margin-top: 8px;">🔒 No SMS code required (completely free to use).</p>
+                    <div style="margin-top: 20px; text-align: center;">
+                        <a href="javascript:void(0)" class="btn-tab-google-class" style="color: var(--color-primary); font-weight: 600; text-decoration: underline; font-size: 16px;">← Back to Google Sign In</a>
+                    </div>
                 </form>
             </div>
         </div>
@@ -86,8 +111,7 @@
         <!-- Top Accessible Header -->
         <header class="app-header">
             <div class="header-logo-group">
-                <span class="app-logo-icon">🔗</span>
-                <h2 id="app-title" class="app-logo-text">CareSync</h2>
+                <h2 id="app-title" class="app-logo-text">Care<span class="logo-accent">Sync</span></h2>
             </div>
             <div class="header-status-group">
                 <div class="accessible-clock" id="header-clock" aria-live="off">12:00 PM</div>
@@ -625,6 +649,7 @@
                 <div class="form-actions" style="margin-top: 24px; display: flex; flex-direction: column; gap: 12px;">
                     <button type="button" class="form-submit-btn" id="btn-settings-close" style="width: 100%;">Close Settings</button>
                     <button type="button" class="form-cancel-btn" id="btn-settings-logout" style="width: 100%; background: #ef4444; border-color: #ef4444; color: white;">🚪 Log Out</button>
+                    <button type="button" id="btn-reset-demo-data" style="width:100%; min-height:48px; background:var(--color-alert-bg); color:var(--color-alert); border:2px solid rgba(239,68,68,0.3); border-radius:12px; font-weight:700; cursor:pointer;">Reset App Data (Testing)</button>
                 </div>
             </form>
         </div>

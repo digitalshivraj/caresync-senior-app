@@ -123,6 +123,10 @@ function startClock() {
 
 // 3. Tab Navigation swapping
 function switchTab(tabName) {
+    if (tabName !== "add-med") {
+        localStorage.setItem(`caresync_active_tab_${currentUser ? currentUser.uid : 'default'}`, tabName);
+    }
+
     const navButtons = document.querySelectorAll("#app-bottom-nav .nav-tab-btn");
     navButtons.forEach(btn => {
         if (btn.getAttribute("data-tab") === tabName) {
@@ -175,6 +179,7 @@ function updateSwitcherUI() {
     const RameshBtn = document.createElement("button");
     RameshBtn.className = `switcher-tab-btn ${activeSwitcherContext === "you" ? "active" : ""}`;
     RameshBtn.innerHTML = `
+        <span class="switcher-icon">👤</span>
         <span class="switcher-title">You</span>
         <span class="switcher-subtitle">${userProfile ? userProfile.name : "Ramesh"}</span>
     `;
@@ -189,10 +194,11 @@ function updateSwitcherUI() {
 
     // 2. Caregiver tab
     const caregiverBtn = document.createElement("button");
-    caregiverBtn.className = `switcher-tab-btn ${activeSwitcherContext === "caregiver" ? "active" : ""}`;
+    caregiverBtn.className = `switcher-tab-btn ${activeSwitcherContext === "caregiver" ? "active-monitor" : ""}`;
     caregiverBtn.innerHTML = `
+        <span class="switcher-icon">👁️</span>
         <span class="switcher-title">Caregiver</span>
-        <span class="switcher-subtitle">Monitor</span>
+        <span class="switcher-subtitle">Monitoring</span>
     `;
     caregiverBtn.addEventListener("click", () => {
         if (activeSwitcherContext !== "caregiver") {
@@ -206,6 +212,13 @@ function updateSwitcherUI() {
 
 function loadCabinetContext() {
     updateSwitcherUI();
+    if (mainAppDashboard) {
+        if (activeSwitcherContext === "caregiver") {
+            mainAppDashboard.classList.add("switcher-monitoring-active");
+        } else {
+            mainAppDashboard.classList.remove("switcher-monitoring-active");
+        }
+    }
     if (isCloudMode) {
         setupCloudCabinetListeners();
     } else {
@@ -561,9 +574,16 @@ function renderTodayTab() {
         tagsHtml = nextMed.guidelineTags.map(tag => `<span>🍽️ ${tag}</span>`).join(" · ");
     }
 
+    let rightNowHeader = "⚡ RIGHT NOW";
     let confirmBtnText = "✓ I took it";
     let isTakenDisabled = false;
     let buttonColorStyle = "";
+
+    if (activeSwitcherContext === "caregiver") {
+        rightNowHeader = "👁️ MONITORING";
+        confirmBtnText = "📢 Send Reminder";
+    }
+
     if (nextMed.status === "taken") {
         confirmBtnText = "✓ Taken";
         isTakenDisabled = true;
@@ -579,7 +599,7 @@ function renderTodayTab() {
     }
 
     nextDoseCard.innerHTML = `
-        <div class="right-now-header">⚡ RIGHT NOW</div>
+        <div class="right-now-header">${rightNowHeader}</div>
         <div class="right-now-details-row">
             <div class="right-now-pill-icon">
                 <div class="pill-3d-render ${pillClass}" aria-hidden="true" style="transform: scale(0.75);"></div>
@@ -596,7 +616,7 @@ function renderTodayTab() {
         <button class="giant-confirm-btn" id="btn-today-confirm-take" ${isTakenDisabled ? 'disabled' : ''} style="${buttonColorStyle}">
             ${confirmBtnText}
         </button>
-        <div class="secondary-dose-actions" style="${isTakenDisabled ? 'display:none;' : ''}">
+        <div class="secondary-dose-actions" style="${(isTakenDisabled || activeSwitcherContext === 'caregiver') ? 'display:none;' : ''}">
             <button class="snooze-dose-btn" id="btn-today-snooze">Snooze 15 min</button>
             <button class="skip-dose-btn" id="btn-today-skip">Skip</button>
         </div>
@@ -606,12 +626,17 @@ function renderTodayTab() {
     const btnTake = document.getElementById("btn-today-confirm-take");
     if (btnTake && !isTakenDisabled) {
         btnTake.addEventListener("click", () => {
-            let newStock = nextMed.stock;
-            if (nextMed.stock !== undefined && nextMed.stock !== null && nextMed.stock > 0) {
-                newStock = nextMed.stock - 1;
+            if (activeSwitcherContext === "caregiver") {
+                speakInstruction(`Reminder sent to Ramesh for ${nextMed.name}.`);
+                alert(`Reminder sent to Ramesh for ${nextMed.name}.`);
+            } else {
+                let newStock = nextMed.stock;
+                if (nextMed.stock !== undefined && nextMed.stock !== null && nextMed.stock > 0) {
+                    newStock = nextMed.stock - 1;
+                }
+                updateCloudMedicationStatus(nextMed.id, "taken", nextMed.name, newStock);
+                speakInstruction(`Great job! You took your ${nextMed.name}.`);
             }
-            updateCloudMedicationStatus(nextMed.id, "taken", nextMed.name, newStock);
-            speakInstruction(`Great job! You took your ${nextMed.name}.`);
         });
     }
 
@@ -856,7 +881,11 @@ function renderFamilyTab() {
 
     container.innerHTML = "";
     if (familyNetwork.length === 0) {
-        container.innerHTML = `<p style="text-align:center; color:var(--text-secondary); font-size:16px; padding: 20px;">No members in your Circle yet.</p>`;
+        container.innerHTML = `
+            <p style="text-align:center; color:var(--text-secondary); font-size:16px; padding:20px;">
+                Your circle is empty. Use the invite options below to connect with family or a caregiver.
+            </p>
+        `;
         return;
     }
 
@@ -1112,7 +1141,6 @@ function setupDashboard() {
     loginScreen.style.display = "none";
     loginScreen.setAttribute("aria-hidden", "true");
     mainAppDashboard.style.display = "flex";
-    mainAppDashboard.removeAttribute("style");
 
     activeCabinetId = currentUser.uid;
     activeSwitcherContext = "you";
@@ -1138,9 +1166,10 @@ function setupDashboard() {
         appBottomNav.classList.add("visible");
     }
 
+    const savedTab = localStorage.getItem(`caresync_active_tab_${currentUser.uid}`);
+    switchTab(savedTab || "today");
     loadCabinetContext();
     startClock();
-    switchTab("today");
 }
 
 function handleLocalSandboxLogin(email, password) {
@@ -1196,16 +1225,17 @@ function setupEventListeners() {
     const formEmailContainer = document.getElementById("form-email-container");
     const formPhoneContainer = document.getElementById("form-phone-container");
 
-    if (btnTabGoogle) {
-        btnTabGoogle.addEventListener("click", () => {
-            btnTabGoogle.classList.add("active");
-            btnTabEmail.classList.remove("active");
-            btnTabPhone.classList.remove("active");
+    const googleBackBtns = document.querySelectorAll(".btn-tab-google-class, #btn-tab-google");
+    googleBackBtns.forEach(btn => {
+        btn.addEventListener("click", () => {
+            if (btnTabGoogle) btnTabGoogle.classList.add("active");
+            if (btnTabEmail) btnTabEmail.classList.remove("active");
+            if (btnTabPhone) btnTabPhone.classList.remove("active");
             formGoogleContainer.style.display = "block";
             formEmailContainer.style.display = "none";
             formPhoneContainer.style.display = "none";
         });
-    }
+    });
 
     if (btnTabEmail) {
         btnTabEmail.addEventListener("click", () => {
@@ -1648,6 +1678,18 @@ function setupEventListeners() {
             scannerOverlay.style.display = "none";
             scannerOverlay.setAttribute("aria-hidden", "true");
             addMedModal.style.display = "flex";
+        });
+    }
+
+    // Reset Demo Data Button
+    const btnResetDemo = document.getElementById("btn-reset-demo-data");
+    if (btnResetDemo) {
+        btnResetDemo.addEventListener("click", () => {
+            localStorage.removeItem(`caresync_${activeCabinetId}_family`);
+            if (currentUser) {
+                localStorage.removeItem(`caresync_${currentUser.uid}_family`);
+            }
+            location.reload();
         });
     }
 }
