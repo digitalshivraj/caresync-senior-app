@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CareSync - Premium Senior Health & Medication Companion</title>
+    <meta name="description" content="CareSync is a premium Obsidian-styled health companion app for seniors and caregivers, featuring voice vitals logging, real-time family database sync, medication timeline scheduling, and AI prescription sheet uploads.">
+    <!-- Inline SVG Favicon to avoid 404 console errors -->
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>💊</text></svg>">
+    <!-- Google Fonts: Inter & Outfit (Non-blocking async load) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Outfit:wght@400;600;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+    <link rel="stylesheet" href="index-light-v3.css">
+    <!-- Deferred Application Scripts for performance -->
+    <script src="firebase-config.js" defer></script>
+    <script src="app-light-v3.js" defer></script>
+</head>
+<body>
+    <!-- 0. Hidden H1 for SEO and screen-reader accessibility -->
+    <h1 class="sr-only">CareSync - Premium Senior Health & Medication Companion</h1>
+    <!-- 1. Dribbble-Style Authentication Overlay Card (Email/Pass & Google) -->
+    <div class="login-screen-overlay" id="login-screen" aria-modal="true" role="dialog" aria-labelledby="auth-card-title">
+        <div class="login-card-content">
+            <span class="login-logo-icon">🔒</span>
+            <h2 id="auth-card-title">CareSync Portal</h2>
+            <p class="login-desc">Sign in or register your account to start tracking medications in real-time.</p>
+
+            <!-- Tab selector -->
+            <div class="auth-tabs-row" style="display: flex; gap: 8px; margin-bottom: 20px; background: rgba(0,0,0,0.2); padding: 4px; border-radius: 12px; border: 2px solid var(--color-border);">
+                <button class="auth-tab-btn active" id="btn-tab-google" aria-label="Switch to Google login" style="flex: 1; padding: 10px; font-size: 16px; border-radius: 8px;">Google</button>
+                <button class="auth-tab-btn" id="btn-tab-email" aria-label="Switch to Email login" style="flex: 1; padding: 10px; font-size: 16px; border-radius: 8px;">Email</button>
+                <button class="auth-tab-btn" id="btn-tab-phone" aria-label="Switch to Phone & PIN login" style="flex: 1; padding: 10px; font-size: 16px; border-radius: 8px;">Phone & PIN</button>
+            </div>
+
+            <!-- Tab 1: Google Login -->
+            <div class="auth-form-container" id="form-google-container">
+                <p class="login-desc" style="font-size: 18px; margin-bottom: 20px;">One-click secure sign-in with your Google account.</p>
+                <button class="google-auth-btn" id="btn-google-login" type="button" aria-label="Sign in with Google" style="width: 100%; padding: 14px; font-size: 18px; border-radius: 12px;">
+                    <span class="google-logo-icon">G</span> Sign in with Google
+                </button>
+            </div>
+
+            <!-- Tab 2: Email & Password -->
+            <div class="auth-form-container" id="form-email-container" style="display: none;">
+                <form id="form-email-auth" onsubmit="return false;">
+                    <div class="form-group" style="margin-bottom: 12px;">
+                        <label for="input-email-address">Email Address</label>
+                        <input type="email" id="input-email-address" placeholder="name@domain.com" style="width: 100%; font-size: 18px; padding: 12px; border-radius: 12px; background: rgba(0,0,0,0.3); border: 2px solid var(--color-border); color: #fff;">
+                    </div>
+                    <div class="form-group" style="margin-bottom: 16px;">
+                        <label for="input-email-password">Password</label>
+                        <input type="password" id="input-email-password" placeholder="At least 6 characters" style="width: 100%; font-size: 18px; padding: 12px; border-radius: 12px; background: rgba(0,0,0,0.3); border: 2px solid var(--color-border); color: #fff;">
+                    </div>
+
+                    <div style="display: flex; gap: 12px; margin-bottom: 8px;">
+                        <button type="button" class="auth-submit-btn" id="btn-email-login" style="flex: 1; padding: 12px; font-size: 18px; border-radius: 12px;">Log In</button>
+                        <button type="button" class="auth-submit-btn" id="btn-email-register" style="flex: 1; padding: 12px; font-size: 18px; border-radius: 12px; background: transparent; border: 2px solid var(--color-primary); color: var(--color-primary);">Register</button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Tab 3: Phone & PIN (No SMS OTP) -->
+            <div class="auth-form-container" id="form-phone-container" style="display: none;">
+                <form id="form-phone-auth" onsubmit="return false;">
+                    <div class="form-group" style="margin-bottom: 12px;">
+                        <label for="input-phone-number">Mobile Number</label>
+                        <input type="tel" id="input-phone-number" placeholder="e.g. 9876543210" style="width: 100%; font-size: 18px; padding: 12px; border-radius: 12px; background: rgba(0,0,0,0.3); border: 2px solid var(--color-border); color: #fff;">
+                    </div>
+                    <div class="form-group" style="margin-bottom: 16px;">
+                        <label for="input-phone-pin">PIN or Password</label>
+                        <input type="password" id="input-phone-pin" placeholder="PIN code (Min 6 digits)" style="width: 100%; font-size: 18px; padding: 12px; border-radius: 12px; background: rgba(0,0,0,0.3); border: 2px solid var(--color-border); color: #fff;">
+                    </div>
+
+                    <div style="display: flex; gap: 12px; margin-bottom: 8px;">
+                        <button type="button" class="auth-submit-btn" id="btn-phone-login" style="flex: 1; padding: 12px; font-size: 18px; border-radius: 12px;">Log In</button>
+                        <button type="button" class="auth-submit-btn" id="btn-phone-register" style="flex: 1; padding: 12px; font-size: 18px; border-radius: 12px; background: transparent; border: 2px solid var(--color-primary); color: var(--color-primary);">Register</button>
+                    </div>
+                    <p style="font-size: 14px; color: var(--text-muted); text-align: center; margin-top: 8px;">🔒 No SMS code required (completely free to use).</p>
+                </form>
+            </div>
+        </div>
+    </div>
+    <!-- 2. Main Dashboard Application Container -->
+    <div class="app-container" id="main-app-dashboard" style="display: none;">
+        <!-- Top Accessible Header -->
+        <header class="app-header">
+            <div class="header-logo-group">
+                <span class="app-logo-icon">🔗</span>
+                <h2 id="app-title" class="app-logo-text">CareSync</h2>
+            </div>
+            <div class="header-status-group">
+                <div class="accessible-clock" id="header-clock" aria-live="off">12:00 PM</div>
+                <button class="settings-trigger-btn" id="btn-open-settings" aria-label="Open Settings" style="background:none; border:none; color:inherit; font-size:24px; cursor:pointer; padding: 4px 8px;">⚙️</button>
+            </div>
+        </header>
+
+        <!-- Global Person Switcher Row -->
+        <div class="person-switcher-row" id="global-person-switcher">
+            <!-- Populated dynamically by JavaScript -->
+        </div>
+
+        <!-- Main Dashboard Split Layout -->
+        <main class="dashboard-grid">
+            <!-- Tab 1: Today (Home) -->
+            <section class="panel tab-panel" id="panel-today" aria-labelledby="today-heading">
+                <div class="panel-header-clean">
+                    <h2 id="today-heading" class="sr-only">Today's Dashboard</h2>
+                </div>
+
+                <!-- Right Now (Large Card) -->
+                <div class="today-right-now-card" id="today-next-dose-card">
+                    <!-- Dynamic Next Dose Details -->
+                    <div class="empty-timeline-state" style="padding: 20px; text-align: center;">
+                        <span class="empty-icon" style="font-size:48px;">📭</span>
+                        <p style="font-size: 18px; margin: 12px 0 0 0; color: var(--text-secondary);">You have no medicines added yet. Tap the Medicines tab below to add your first one.</p>
+                    </div>
+                </div>
+
+                <!-- Later Today -->
+                <div class="today-later-section" id="section-later-today" style="display: none;">
+                    <h3 class="section-title-alt">Later Today</h3>
+                    <div class="later-doses-list" id="today-later-doses-list">
+                        <!-- Compact doses rows -->
+                    </div>
+                </div>
+
+                <!-- Caregiver Today Peek Nudge Card -->
+                <div class="care-circle-peek-card" id="caregiver-peek-card" style="display: none; margin-top: 24px;">
+                    <div class="peek-details">
+                        <div class="peek-title" id="caregiver-peek-title">Caregiver today</div>
+                        <div class="peek-summary" id="caregiver-peek-summary">No activity logged.</div>
+                    </div>
+                    <button class="peek-remind-btn" id="btn-caregiver-peek-remind">Remind</button>
+                </div>
+            </section>
+
+            <!-- Tab 2: Medicines -->
+            <section class="panel tab-panel" id="panel-medicines" style="display: none;" aria-labelledby="medicines-heading">
+                <div class="panel-header-clean">
+                    <h2 id="medicines-heading">My Medicines</h2>
+                </div>
+
+                <!-- Refill Warning Banner -->
+                <div class="refill-warning-banner" id="medicines-refill-banner" style="display: none;">
+                    <span class="warning-banner-icon">⚠️</span>
+                    <span class="warning-banner-text" id="medicines-refill-text">Metformin — 4 doses left. Time to reorder.</span>
+                </div>
+
+                <!-- Medicines List -->
+                <div class="medicines-list-container" id="medicines-list">
+                    <!-- Medicine rows with chevrons -->
+                </div>
+
+                <!-- Add Medicine Trigger Button -->
+                <div class="add-medicine-card-wrapper" style="margin-top: 24px;">
+                    <button class="add-med-trigger-btn" id="btn-add-med-modal" aria-label="Add new medication" style="width: 100%; min-height: 54px; font-size: 18px;">
+                        <span class="add-icon">+</span> Add a medicine
+                    </button>
+                </div>
+            </section>
+
+            <!-- Tab 3: Health (Vitals) -->
+            <section class="panel tab-panel" id="panel-health" style="display: none;" aria-labelledby="health-heading">
+                <div class="panel-header-clean" style="display:flex; justify-content:space-between; align-items:center;">
+                    <h2 id="health-heading">My Health</h2>
+                    <button class="vitals-settings-trigger-btn" id="btn-open-vitals-settings" aria-label="Open vitals target settings" style="font-size:14px; padding:6px 12px;">⚙️ Doctor's Targets</button>
+                </div>
+
+                <!-- Vitals Grid -->
+                <div class="unified-vitals-grid">
+                    <!-- Blood Pressure -->
+                    <div class="vitals-dashboard-card">
+                        <div class="vitals-card-header-row">
+                            <span class="vitals-card-title">🫀 Blood Pressure</span>
+                            <button class="log-vital-btn" data-vital="bloodPressure">Log</button>
+                        </div>
+                        <div class="vitals-card-value-box">
+                            <strong id="val-bp">Not Logged</strong>
+                        </div>
+                    </div>
+
+                    <!-- Heart Rate -->
+                    <div class="vitals-dashboard-card">
+                        <div class="vitals-card-header-row">
+                            <span class="vitals-card-title">💓 Heart Rate</span>
+                            <button class="log-vital-btn" data-vital="heartRate">Log</button>
+                        </div>
+                        <div class="vitals-card-value-box">
+                            <strong id="val-pulse">Not Logged</strong>
+                        </div>
+                    </div>
+
+                    <!-- Blood Glucose -->
+                    <div class="vitals-dashboard-card">
+                        <div class="vitals-card-header-row">
+                            <span class="vitals-card-title">🩸 Blood Glucose</span>
+                            <button class="log-vital-btn" data-vital="bloodGlucose">Log</button>
+                        </div>
+                        <div class="vitals-card-value-box">
+                            <strong id="val-glucose">Not Logged</strong>
+                        </div>
+                    </div>
+
+                    <!-- Insulin Dose -->
+                    <div class="vitals-dashboard-card">
+                        <div class="vitals-card-header-row">
+                            <span class="vitals-card-title">💉 Insulin Dose</span>
+                            <button class="log-vital-btn" data-vital="insulinDose">Log</button>
+                        </div>
+                        <div class="vitals-card-value-box">
+                            <strong id="val-insulin">Not Logged</strong>
+                        </div>
+                    </div>
+
+                    <!-- Weight -->
+                    <div class="vitals-dashboard-card">
+                        <div class="vitals-card-header-row">
+                            <span class="vitals-card-title">⚖️ Weight</span>
+                            <button class="log-vital-btn" data-vital="weight">Log</button>
+                        </div>
+                        <div class="vitals-card-value-box">
+                            <strong id="val-weight">Not Logged</strong>
+                        </div>
+                    </div>
+
+                    <!-- Water Intake -->
+                    <div class="vitals-dashboard-card">
+                        <div class="vitals-card-header-row">
+                            <span class="vitals-card-title">🥤 Water Intake</span>
+                            <button class="log-vital-btn" data-vital="waterIntake">Log</button>
+                        </div>
+                        <div class="vitals-card-value-box">
+                            <strong id="val-water">Not Logged</strong>
+                        </div>
+                    </div>
+
+                    <!-- Active Minutes -->
+                    <div class="vitals-dashboard-card">
+                        <div class="vitals-card-header-row">
+                            <span class="vitals-card-title">🏃 Activity</span>
+                            <button class="log-vital-btn" data-vital="activeMinutes">Log</button>
+                        </div>
+                        <div class="vitals-card-value-box">
+                            <strong id="val-activity">Not Logged</strong>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Log by Voice Button -->
+                <div style="margin-top: 24px;">
+                    <button class="voice-log-trigger-btn" id="btn-vitals-mic" style="width: 100%; min-height: 54px; font-size: 18px; display:flex; align-items:center; justify-content:center; gap:8px; background:var(--color-primary); color:white; border:none; border-radius:12px; cursor:pointer; font-weight:700;">
+                        <span>🎙️</span> Log by voice
+                    </button>
+                </div>
+            </section>
+
+            <!-- Tab 4: Family -->
+            <section class="panel tab-panel" id="panel-family" style="display: none;" aria-labelledby="family-heading">
+                <div class="panel-header-clean">
+                    <h2 id="family-heading">Care Circle</h2>
+                    <span class="panel-subtitle">People you've connected with. Each person sets their own label.</span>
+                </div>
+
+                <!-- Connected Circle Members List -->
+                <div class="circle-members-list" id="family-network-nodes">
+                    <!-- Members list rows -->
+                </div>
+
+                <!-- Invite Flow -->
+                <div class="circle-invite-container" style="margin-top: 24px; display: flex; flex-direction: column; gap: 16px;">
+                    <!-- Generate Invite Code Box -->
+                    <div class="cabinet-share-box" style="background: rgba(255,255,255,0.03); border: 2px solid var(--color-border); border-radius: 16px; padding: 18px;">
+                        <h4 style="margin:0 0 8px 0; font-size:18px;">🔑 Generate Invite Code</h4>
+                        <p style="margin:0 0 12px 0; font-size:14px; color:var(--text-secondary);">Create an expiring code to let a family member or caregiver connect.</p>
+                        <div style="display:flex; gap:8px; align-items:center;">
+                            <code id="active-invite-code" style="flex:1; background:rgba(0,0,0,0.3); padding:10px; border-radius:8px; font-family:monospace; font-size:16px; font-weight:700; text-align:center; color:#fff; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">No Active Code</code>
+                            <button id="btn-generate-invite" style="padding:10px 16px; background:var(--color-primary); color:white; border:none; border-radius:8px; font-weight:700; cursor:pointer;">Generate</button>
+                        </div>
+                        <div id="invite-expiration-text" style="font-size:12px; color:var(--text-muted); margin-top:6px; display:none;"></div>
+                    </div>
+
+                    <!-- Connect to relative Box -->
+                    <div class="cabinet-share-box" style="background: rgba(255,255,255,0.03); border: 2px solid var(--color-border); border-radius: 16px; padding: 18px;">
+                        <h4 style="margin:0 0 8px 0; font-size:18px;">👥 Join a Circle</h4>
+                        <p style="margin:0 0 12px 0; font-size:14px; color:var(--text-secondary);">Enter the invite code generated by your relative to view/manage their list.</p>
+                        <form id="form-enter-invite" onsubmit="return false;" style="display:flex; gap:8px; align-items:center;">
+                            <input type="text" id="input-invite-code" placeholder="e.g. CS-9A4B" style="flex:1; padding:10px; border-radius:8px; border:2px solid var(--color-border); background:rgba(0,0,0,0.2); color:#fff; font-family:monospace; font-weight:700; text-transform:uppercase;" required>
+                            <button type="submit" id="btn-submit-invite" style="padding:10px 16px; background:var(--color-success); color:white; border:none; border-radius:8px; font-weight:700; cursor:pointer;">Connect</button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Privacy Reassurance Card -->
+                <div class="privacy-reassurance-card" style="margin-top:24px; display:flex; gap:12px; background:rgba(16,185,129,0.08); border:1.5px dashed rgba(16,185,129,0.3); padding:18px; border-radius:16px;">
+                    <span style="font-size:24px;">🔒</span>
+                    <p style="margin:0; font-size:15px; line-height:1.5; color:var(--text-secondary);">No one can see or change your medicines until you invite them and they accept. You choose what each person can do.</p>
+                </div>
+            </section>
+
+            <!-- Tab 5: Add/Edit Medication View -->
+            <section class="panel tab-panel" id="panel-add-med" style="display: none;" aria-labelledby="add-med-heading">
+                <div class="panel-header-clean">
+                    <h2 id="add-med-heading">➕ Add Medication</h2>
+                    <span class="panel-subtitle">Fill in the details below to schedule your medication.</span>
+                </div>
+
+                <form id="add-med-form" style="width: 100%; display: flex; flex-direction: column; gap: 24px;">
+                    <!-- Group 1: Basic Details -->
+                    <div class="stepped-form-card" style="background: rgba(255,255,255,0.02); border: 2px solid var(--color-border); border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 16px;">
+                        <h3 class="stepped-card-title" style="margin: 0; font-size: 20px; font-weight: 700; border-bottom: 1px solid var(--color-border); padding-bottom: 8px;">1. Medication Details</h3>
+
+                        <!-- Quick Presets -->
+                        <div class="form-group" style="display: flex; flex-direction: column; gap: 8px;">
+                            <label style="font-size: 16px; font-weight: 600; color: var(--text-secondary);">⚡ Quick Presets (Fast-Fill)</label>
+                            <div class="preset-pills-container" style="display: flex; flex-wrap: wrap; gap: 8px;">
+                                <button type="button" class="preset-pill" id="preset-metformin" title="Pre-fill Metformin" aria-label="Pre-fill Metformin details" style="padding: 10px 16px; min-height: 44px; border-radius: 20px; border: 2px solid var(--color-border); background: rgba(255,255,255,0.05); color: #fff; font-size: 16px; cursor: pointer; font-weight: 600;">💊 Metformin</button>
+                                <button type="button" class="preset-pill" id="preset-lisinopril" title="Pre-fill Lisinopril" aria-label="Pre-fill Lisinopril details" style="padding: 10px 16px; min-height: 44px; border-radius: 20px; border: 2px solid var(--color-border); background: rgba(255,255,255,0.05); color: #fff; font-size: 16px; cursor: pointer; font-weight: 600;">💊 Lisinopril</button>
+                                <button type="button" class="preset-pill" id="preset-atorvastatin" title="Pre-fill Atorvastatin" aria-label="Pre-fill Atorvastatin details" style="padding: 10px 16px; min-height: 44px; border-radius: 20px; border: 2px solid var(--color-border); background: rgba(255,255,255,0.05); color: #fff; font-size: 16px; cursor: pointer; font-weight: 600;">💊 Atorvastatin</button>
+                                <button type="button" class="preset-pill" id="preset-synthroid" title="Pre-fill Synthroid" aria-label="Pre-fill Synthroid details" style="padding: 10px 16px; min-height: 44px; border-radius: 20px; border: 2px solid var(--color-border); background: rgba(255,255,255,0.05); color: #fff; font-size: 16px; cursor: pointer; font-weight: 600;">💊 Synthroid</button>
+                                <button type="button" class="preset-pill" id="preset-gabapentin" title="Pre-fill Gabapentin" aria-label="Pre-fill Gabapentin details" style="padding: 10px 16px; min-height: 44px; border-radius: 20px; border: 2px solid var(--color-border); background: rgba(255,255,255,0.05); color: #fff; font-size: 16px; cursor: pointer; font-weight: 600;">💊 Gabapentin</button>
+                            </div>
+                        </div>
+
+                        <!-- Name field with scan bottle -->
+                        <div class="form-group" style="display: flex; flex-direction: column; gap: 8px;">
+                            <div class="label-with-action" style="display: flex; justify-content: space-between; align-items: center;">
+                                <label for="input-med-name" style="font-size: 16px; font-weight: 600; color: var(--text-secondary);">Medication Name</label>
+                                <button type="button" class="scan-trigger-btn" id="btn-scan-prescription" title="Scan prescription bottle" aria-label="Scan prescription bottle labels" style="padding: 6px 12px; min-height: 44px; border-radius: 8px; border: none; background: var(--color-primary); color: white; font-weight: bold; cursor: pointer; font-size: 15px;">
+                                    📸 Scan Bottle
+                                </button>
+                            </div>
+                            <input type="text" id="input-med-name" required placeholder="e.g. Metformin" style="width: 100%; min-height: 48px; font-size: 18px; padding: 12px; border-radius: 8px; border: 2px solid var(--color-border); background: rgba(0,0,0,0.2); color: #fff;">
+                        </div>
+
+                        <!-- Dosage field -->
+                        <div class="form-group" style="display: flex; flex-direction: column; gap: 8px;">
+                            <label for="input-med-dose" style="font-size: 16px; font-weight: 600; color: var(--text-secondary);">Dosage</label>
+                            <input type="text" id="input-med-dose" required placeholder="e.g. 1 Tablet (500mg)" style="width: 100%; min-height: 48px; font-size: 18px; padding: 12px; border-radius: 8px; border: 2px solid var(--color-border); background: rgba(0,0,0,0.2); color: #fff;">
+                        </div>
+                    </div>
+
+                    <!-- Group 2: Timing & Schedule -->
+                    <div class="stepped-form-card" style="background: rgba(255,255,255,0.02); border: 2px solid var(--color-border); border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 16px;">
+                        <h3 class="stepped-card-title" style="margin: 0; font-size: 20px; font-weight: 700; border-bottom: 1px solid var(--color-border); padding-bottom: 8px;">2. Timing & Schedule</h3>
+
+                        <div class="form-row" style="display: flex; flex-direction: column; gap: 16px;">
+                            <div class="form-group" style="display: flex; flex-direction: column; gap: 8px;">
+                                <label for="input-med-time" style="font-size: 16px; font-weight: 600; color: var(--text-secondary);">Dose Time</label>
+                                <input type="time" id="input-med-time" required value="08:00" style="width: 100%; min-height: 48px; font-size: 20px; padding: 12px; border-radius: 8px; border: 2px solid var(--color-border); background: rgba(0,0,0,0.2); color: #fff;">
+                            </div>
+                            <div class="form-group" style="display: flex; flex-direction: column; gap: 8px;">
+                                <label style="font-size: 16px; font-weight: 600; color: var(--text-secondary);">Dosing Schedule (Twice / Thrice / Once)</label>
+                                <div class="checkbox-period-grid" style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px;">
+                                    <label class="checkbox-tag-label" style="display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; border-radius: 8px; border: 2px solid var(--color-border); background: rgba(255,255,255,0.05); cursor: pointer; padding: 8px; font-size: 16px; font-weight: 600; color: #fff; user-select: none;">
+                                        <input type="checkbox" id="chk-period-morning" value="morning" checked style="width: 20px; height: 20px; accent-color: var(--color-primary);">
+                                        <span>Morning ☀️</span>
+                                    </label>
+                                    <label class="checkbox-tag-label" style="display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; border-radius: 8px; border: 2px solid var(--color-border); background: rgba(255,255,255,0.05); cursor: pointer; padding: 8px; font-size: 16px; font-weight: 600; color: #fff; user-select: none;">
+                                        <input type="checkbox" id="chk-period-noon" value="noon" style="width: 20px; height: 20px; accent-color: var(--color-primary);">
+                                        <span>Noon 🌤️</span>
+                                    </label>
+                                    <label class="checkbox-tag-label" style="display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; border-radius: 8px; border: 2px solid var(--color-border); background: rgba(255,255,255,0.05); cursor: pointer; padding: 8px; font-size: 16px; font-weight: 600; color: #fff; user-select: none;">
+                                        <input type="checkbox" id="chk-period-evening" value="evening" style="width: 20px; height: 20px; accent-color: var(--color-primary);">
+                                        <span>Evening 🌙</span>
+                                    </label>
+                                    <label class="checkbox-tag-label" style="display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; border-radius: 8px; border: 2px solid var(--color-border); background: rgba(255,255,255,0.05); cursor: pointer; padding: 8px; font-size: 16px; font-weight: 600; color: #fff; user-select: none;">
+                                        <input type="checkbox" id="chk-period-night" value="night" style="width: 20px; height: 20px; accent-color: var(--color-primary);">
+                                        <span>Night 🌌</span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Group 3: Guidelines & Notes -->
+                    <div class="stepped-form-card" style="background: rgba(255,255,255,0.02); border: 2px solid var(--color-border); border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 16px;">
+                        <h3 class="stepped-card-title" style="margin: 0; font-size: 20px; font-weight: 700; border-bottom: 1px solid var(--color-border); padding-bottom: 8px;">3. Instructions & Guidelines</h3>
+
+                        <div class="form-group" style="display: flex; flex-direction: column; gap: 8px;">
+                            <label style="font-size: 16px; font-weight: 600; color: var(--text-secondary);">Guidelines (Visual Badges)</label>
+                            <div class="checkbox-tags-container" style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px;">
+                                <label class="instruction-tag-label" style="display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; border-radius: 8px; border: 2px solid var(--color-border); background: rgba(255,255,255,0.05); cursor: pointer; padding: 8px; font-size: 14px; font-weight: 600; color: #fff; user-select: none;">
+                                    <input type="checkbox" id="tag-empty-stomach" value="Empty Stomach" style="width: 18px; height: 18px; accent-color: var(--color-primary);">
+                                    <span>🍽️ Empty Stomach</span>
+                                </label>
+                                <label class="instruction-tag-label" style="display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; border-radius: 8px; border: 2px solid var(--color-border); background: rgba(255,255,255,0.05); cursor: pointer; padding: 8px; font-size: 14px; font-weight: 600; color: #fff; user-select: none;">
+                                    <input type="checkbox" id="tag-after-food" value="After Meal" style="width: 18px; height: 18px; accent-color: var(--color-primary);">
+                                    <span>🍳 After Meal</span>
+                                </label>
+                                <label class="instruction-tag-label" style="display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; border-radius: 8px; border: 2px solid var(--color-border); background: rgba(255,255,255,0.05); cursor: pointer; padding: 8px; font-size: 14px; font-weight: 600; color: #fff; user-select: none;">
+                                    <input type="checkbox" id="tag-with-water" value="With Water" checked style="width: 18px; height: 18px; accent-color: var(--color-primary);">
+                                    <span>🥤 With Water</span>
+                                </label>
+                                <label class="instruction-tag-label" style="display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; border-radius: 8px; border: 2px solid var(--color-border); background: rgba(255,255,255,0.05); cursor: pointer; padding: 8px; font-size: 14px; font-weight: 600; color: #fff; user-select: none;">
+                                    <input type="checkbox" id="tag-avoid-milk" value="Avoid Milk" style="width: 18px; height: 18px; accent-color: var(--color-primary);">
+                                    <span>🚫 Avoid Milk</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="form-group" style="display: flex; flex-direction: column; gap: 8px;">
+                            <label for="input-med-instruction" style="font-size: 16px; font-weight: 600; color: var(--text-secondary);">Additional Custom Instructions</label>
+                            <input type="text" id="input-med-instruction" placeholder="e.g. Take with warm water" style="width: 100%; min-height: 48px; font-size: 18px; padding: 12px; border-radius: 8px; border: 2px solid var(--color-border); background: rgba(0,0,0,0.2); color: #fff;">
+                        </div>
+                    </div>
+
+                    <!-- Group 4: Inventory & Style -->
+                    <div class="stepped-form-card" style="background: rgba(255,255,255,0.02); border: 2px solid var(--color-border); border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 16px;">
+                        <h3 class="stepped-card-title" style="margin: 0; font-size: 20px; font-weight: 700; border-bottom: 1px solid var(--color-border); padding-bottom: 8px;">4. Appearance & Inventory</h3>
+
+                        <div class="form-row" style="display: flex; flex-direction: column; gap: 16px;">
+                            <div class="form-group" style="display: flex; flex-direction: column; gap: 8px;">
+                                <label for="input-med-shape" style="font-size: 16px; font-weight: 600; color: var(--text-secondary);">Pill Shape</label>
+                                <select id="input-med-shape" required style="width: 100%; min-height: 48px; font-size: 18px; padding: 12px; border-radius: 8px; border: 2px solid var(--color-border); background: rgba(0,0,0,0.3); color: #fff; cursor: pointer;">
+                                    <option value="round" style="background: #1a1a1a; color: #fff;">Round Tablet</option>
+                                    <option value="capsule" style="background: #1a1a1a; color: #fff;">Capsule</option>
+                                    <option value="oval" style="background: #1a1a1a; color: #fff;">Oval Tablet</option>
+                                </select>
+                            </div>
+                            <div class="form-group" style="display: flex; flex-direction: column; gap: 8px;">
+                                <label for="input-med-color" style="font-size: 16px; font-weight: 600; color: var(--text-secondary);">Pill Color</label>
+                                <select id="input-med-color" required style="width: 100%; min-height: 48px; font-size: 18px; padding: 12px; border-radius: 8px; border: 2px solid var(--color-border); background: rgba(0,0,0,0.3); color: #fff; cursor: pointer;">
+                                    <option value="pink" style="background: #1a1a1a; color: #fff;">Pink</option>
+                                    <option value="orange" style="background: #1a1a1a; color: #fff;">Orange</option>
+                                    <option value="blue" style="background: #1a1a1a; color: #fff;">Blue</option>
+                                    <option value="yellow" style="background: #1a1a1a; color: #fff;">Yellow</option>
+                                    <option value="white" style="background: #1a1a1a; color: #fff;">White</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-group" style="display: flex; flex-direction: column; gap: 8px;">
+                            <label for="input-med-stock" style="font-size: 16px; font-weight: 600; color: var(--text-secondary);">Stock Quantity (Pill Count)</label>
+                            <input type="number" id="input-med-stock" required placeholder="e.g. 30" min="0" value="30" style="width: 100%; min-height: 48px; font-size: 18px; padding: 12px; border-radius: 8px; border: 2px solid var(--color-border); background: rgba(0,0,0,0.2); color: #fff;">
+                        </div>
+                    </div>
+
+                    <!-- Form Actions -->
+                    <div class="form-actions" style="display: flex; gap: 16px;">
+                        <button type="button" class="form-cancel-btn" id="btn-cancel-add-med" style="flex: 1; min-height: 54px; font-size: 18px; font-weight: 700; border-radius: 12px; border: 2px solid var(--color-border); background: rgba(255,255,255,0.05); color: #fff; cursor: pointer;">Cancel</button>
+                        <button type="submit" class="form-submit-btn" id="btn-submit-add-med" style="flex: 2; min-height: 54px; font-size: 18px; font-weight: 700; border-radius: 12px; border: none; background: var(--color-success); color: white; cursor: pointer;">Add Pill</button>
+                    </div>
+                </form>
+            </section>
+        </main>
+    </div>
+
+    <!-- Speech Recognition Overlay screen -->
+    <div class="voice-modal" id="voice-overlay" aria-hidden="true" style="display: none;">
+        <div class="voice-modal-content">
+            <span class="pulse-ring"></span>
+            <h2>Listening to your voice...</h2>
+            <p id="voice-overlay-transcript">"..."</p>
+            <button class="modal-close-btn" id="btn-close-voice-modal">Stop Listening</button>
+        </div>
+    </div>
+
+    <!-- Mock Scanner Overlay screen -->
+    <div class="voice-modal" id="scanner-overlay" aria-hidden="true" style="display: none;">
+        <div class="scanner-modal-content">
+            <div class="scanner-camera-view">
+                <div class="scanner-laser-line"></div>
+                <div class="scanner-target-box"></div>
+                <div class="scanner-shutter-flash" id="scanner-shutter-flash"></div>
+                <span class="scanner-status-badge">📸 OCR Camera Active</span>
+            </div>
+            <h2>Prescription OCR Scanner</h2>
+            <p id="scanner-progress-text">Align prescription bottle labels inside the scanner target box...</p>
+            <button class="modal-close-btn" id="btn-close-scanner-modal">Cancel Scan</button>
+        </div>
+    </div>
+
+    <!-- Upload Prescription OCR Modal Overlay -->
+    <div class="voice-modal" id="upload-presc-overlay" aria-hidden="true" style="display: none;">
+        <div class="scanner-modal-content">
+            <div class="scanner-camera-view">
+                <div class="scanner-laser-line"></div>
+                <span class="scanner-status-badge">📄 AI Document OCR Active</span>
+                <!-- Mock document visualization -->
+                <div class="mock-doc-visual">
+                    <div class="doc-line doc-line-1"></div>
+                    <div class="doc-line doc-line-2"></div>
+                    <div class="doc-line doc-line-3"></div>
+                </div>
+            </div>
+            <h2>AI Prescription Parser</h2>
+            <p id="upload-progress-text">Extracting medications from prescription document...</p>
+            <button class="modal-close-btn" id="btn-close-upload-modal">Cancel Import</button>
+        </div>
+    </div>
+
+    <!-- Vitals Target Settings modal Overlay -->
+    <div class="add-med-modal-overlay" id="vitals-settings-modal" style="display: none;" aria-hidden="true">
+        <div class="add-med-modal-content">
+            <h2>⚙️ Personalize Vitals Targets</h2>
+            <p class="modal-subtext">Customize your medical parameters and daily goals as recommended by your physician.</p>
+            <form id="vitals-settings-form">
+                <div class="form-row">
+                    <div class="form-group flex-1">
+                        <label for="input-target-bp-sys">BP Systolic Limit (mmHg)</label>
+                        <input type="number" id="input-target-bp-sys" required value="130">
+                    </div>
+                    <div class="form-group flex-1">
+                        <label for="input-target-bp-dia">BP Diastolic Limit (mmHg)</label>
+                        <input type="number" id="input-target-bp-dia" required value="80">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group flex-1">
+                        <label for="input-target-pulse-min">Min Heart Rate (bpm)</label>
+                        <input type="number" id="input-target-pulse-min" required value="60">
+                    </div>
+                    <div class="form-group flex-1">
+                        <label for="input-target-pulse-max">Max Heart Rate (bpm)</label>
+                        <input type="number" id="input-target-pulse-max" required value="100">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group flex-1">
+                        <label for="input-target-glucose-min">Min Glucose (mg/dL)</label>
+                        <input type="number" id="input-target-glucose-min" required value="70">
+                    </div>
+                    <div class="form-group flex-1">
+                        <label for="input-target-glucose-max">Max Glucose (mg/dL)</label>
+                        <input type="number" id="input-target-glucose-max" required value="140">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group flex-1">
+                        <label for="input-target-weight">Weight Goal (kg)</label>
+                        <input type="number" id="input-target-weight" required value="75">
+                    </div>
+                    <div class="form-group flex-1">
+                        <label for="input-target-water">Water Goal (Liters)</label>
+                        <input type="number" id="input-target-water" step="0.1" required value="2.0">
+                    </div>
+                    <div class="form-group flex-1">
+                        <label for="input-target-activity">Activity Goal (mins)</label>
+                        <input type="number" id="input-target-activity" required value="30">
+                    </div>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="form-cancel-btn" id="btn-cancel-vitals-settings">Cancel</button>
+                    <button type="submit" class="form-submit-btn" id="btn-submit-vitals-settings">Save Targets</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add Family Member modal Overlay -->
+    <div class="add-med-modal-overlay" id="family-member-modal" style="display: none;" aria-hidden="true">
+        <div class="add-med-modal-content">
+            <h2>➕ Add Family / Sync Member</h2>
+            <form id="family-member-form">
+                <div class="form-group">
+                    <label for="input-family-name">Name</label>
+                    <input type="text" id="input-family-name" required placeholder="e.g. Caregiver">
+                </div>
+                <div class="form-group">
+                    <label for="select-family-role">Role / Relationship</label>
+                    <select id="select-family-role" required style="width:100%; padding:12px; background: rgba(0,0,0,0.3); border:2px solid var(--color-border); color:#fff; border-radius:12px;">
+                        <option value="Caregiver">Caregiver (Primary)</option>
+                        <option value="Family">Family Member</option>
+                        <option value="Physician">Physician / Doctor</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="checkbox-tag-label" style="justify-content: flex-start; padding: 10px 0;">
+                        <input type="checkbox" id="chk-family-online" checked>
+                        <span style="font-size: 20px; font-weight: 600; margin-left: 10px;">⚡ Set as Online & Synced</span>
+                    </label>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="form-cancel-btn" id="btn-cancel-family-member">Cancel</button>
+                    <button type="submit" class="form-submit-btn" id="btn-submit-family-member">Add Member</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Role Setup Modal Overlay -->
+    <div class="add-med-modal-overlay" id="role-setup-modal" style="display: none;" aria-hidden="true">
+        <div class="add-med-modal-content">
+            <h2>👤 Complete Your Profile</h2>
+            <p class="modal-subtext">Welcome to CareSync! Please enter your name to set up your health cabinet:</p>
+            <form id="role-setup-form" onsubmit="return false;">
+                <div class="form-group">
+                    <label for="input-role-setup-name">Your Full Name</label>
+                    <input type="text" id="input-role-setup-name" required placeholder="e.g. Ramesh Kumar">
+                </div>
+                <div class="form-actions" style="margin-top: 24px;">
+                    <button type="submit" class="form-submit-btn" id="btn-submit-role-setup">Start Using CareSync</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Settings Modal Overlay -->
+    <div class="add-med-modal-overlay" id="settings-modal" style="display: none;" aria-hidden="true">
+        <div class="add-med-modal-content">
+            <h2>⚙️ System Settings</h2>
+            <form id="settings-form" onsubmit="return false;">
+                <div class="form-group">
+                    <label for="select-settings-lang">App Language</label>
+                    <select id="select-settings-lang" style="width:100%; padding:12px; background: rgba(0,0,0,0.3); border:2px solid var(--color-border); color:#fff; border-radius:12px;">
+                        <option value="en">English (US)</option>
+                        <option value="es">Español (ES)</option>
+                        <option value="ar">العربية (RTL)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="select-settings-units">Unit System</label>
+                    <select id="select-settings-units" style="width:100%; padding:12px; background: rgba(0,0,0,0.3); border:2px solid var(--color-border); color:#fff; border-radius:12px;">
+                        <option value="us">US (mg/dL, lbs, ft)</option>
+                        <option value="metric">Metric (mmol/L, kgs, cm)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>📋 Device Activity Log (Diagnostics)</label>
+                    <div class="caregiver-feed-list-3d" id="settings-logs-feed" style="max-height: 150px; overflow-y: auto; margin-top: 8px;">
+                        <!-- Log lines -->
+                    </div>
+                </div>
+                <div class="form-actions" style="margin-top: 24px; display: flex; flex-direction: column; gap: 12px;">
+                    <button type="button" class="form-submit-btn" id="btn-settings-close" style="width: 100%;">Close Settings</button>
+                    <button type="button" class="form-cancel-btn" id="btn-settings-logout" style="width: 100%; background: #ef4444; border-color: #ef4444; color: white;">🚪 Log Out</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Application Bottom Navigation -->
+    <nav id="app-bottom-nav" class="mobile-bottom-nav" style="display: none;">
+        <button id="nav-btn-today" class="nav-tab-btn active" data-tab="today" aria-label="Today Tab">
+            <span class="nav-tab-icon">🏠</span>
+            <span class="nav-tab-label">Today</span>
+        </button>
+        <button id="nav-btn-medicines" class="nav-tab-btn" data-tab="medicines" aria-label="Medicines Tab">
+            <span class="nav-tab-icon">💊</span>
+            <span class="nav-tab-label">Medicines</span>
+        </button>
+        <button id="nav-btn-health" class="nav-tab-btn" data-tab="health" aria-label="Health Tab">
+            <span class="nav-tab-icon">🤍</span>
+            <span class="nav-tab-label">Health</span>
+        </button>
+        <button id="nav-btn-family" class="nav-tab-btn" data-tab="family" aria-label="Family Tab">
+            <span class="nav-tab-icon">👥</span>
+            <span class="nav-tab-label">Family</span>
+        </button>
+    </nav>
+</body>
+</html>
