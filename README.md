@@ -1,16 +1,40 @@
-# 🔗 CareSync Senior Health & Medication Companion
+# CareSync
 
-CareSync is a premium, accessibility-optimized health companion application designed specifically for seniors and caregivers. It features a dark-mode Obsidian UI layout, plain-language navigation, and voice-assisted logging.
+**Premium senior health and medication companion.**
 
-## ✨ Core Features
+CareSync is a senior-friendly health and medication companion app designed to simplify medication tracking and vitals logging. It features voice-guided logging, real-time family database sync, low stock alerts, and an AI prescription scanner simulation.
 
-*   👥 **Symmetric Dual-Role Context Switcher:** Allows toggling viewports between Ramesh ("You") and connected Caregivers.
-*   🏠 **Today Panel:** Renders the next scheduled dose in a 3D-styled pill card, with large, senior-friendly buttons (Take, Snooze, Skip).
-*   💊 **Medicines & Refill Tracking:** Displays active medicine counts, custom guidelines (e.g. "Take after food"), and alerts users when stock drops below 7 doses.
-*   🤍 **Health (Vitals) Tracker:** Logs Blood Pressure, Heart Rate, Glucose, Insulin, Weight, Water Intake, and Active Minutes. Features voice-recognition commands (e.g., "blood pressure is 120 over 80").
-*   🔒 **Secure Circle Connection:** Connects family networks using expiring, single-use 6-character invitation codes, with granular permission settings (Can see & help vs Can see only) and revoking controls.
+---
 
-## 🛠️ Technology Stack
-*   **Frontend:** Semantic HTML5, Vanilla JavaScript, and responsive Vanilla CSS.
-*   **Backend integration:** Firebase Auth, Firestore Database, and Firebase Hosting.
-*   **Accessibility:** Guidelines matching senior readability (high contrast colors, large 44px+ tap targets, clear fonts).
+## Live App
+
+🌐 **[caresync-f6f24.web.app](https://caresync-f6f24.web.app)**
+
+---
+
+## What it does
+
+- **Dynamic Medication Timeline** — Senior-friendly timelines of Today's doses divided into Morning, Noon, Evening, and Night segments.
+- **Smart Cabinet Inventory** — Dynamic list of stored medications, complete with low-stock warnings (<= 7 doses left) and refill alerts.
+- **Symmetric Switcher Mode** — Seamlessly toggle between "You" (actionable Senior mode, purple layout) and "Caregiver Monitoring" (read-only monitoring view, teal layout with nudge reminder button).
+- **Vitals Dashboard** — Easy tracking for blood pressure, heart rate, blood glucose, insulin dose, weight, water intake, and active minutes.
+- **Voice AI Vitals Logging** — Hands-free vitals logging using browser-native Speech Recognition (Hinglish/English commands) and native Text-to-Speech confirmations.
+- **Secure Family Circle Sync** — Share tracking state with caregivers and family members using secure, expiring 6-character invitation codes (no raw UID sharing).
+- **Prescription Scanner** — Camera scanner overlay simulation to read prescription sheets and auto-populate medicine forms.
+
+---
+
+## Tech Stack
+
+| Layer | Tech |
+|---|---|
+| Core Language | HTML5 + JavaScript (ES6+) |
+| Database | Firebase Firestore (Real-time DB) / LocalStorage Sandbox |
+| Authentication | Firebase Auth (Google, Email, Phone/PIN) |
+| Styling | Vanilla CSS3 (Obsidian Dark & Light variables, 3D Glassmorphism) |
+| Speech Engine | Web Speech API (Speech Recognition + Speech Synthesis) |
+| Deployment | Firebase Hosting |
+
+---
+
+## Architecture
