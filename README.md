@@ -1,12 +1,3 @@
-Ah, I understand! Because I split the text, it got cut off. 
-
-I have combined the **entire** content into a single copyable box below. 
-
-### What to do now:
-1.  Click **"Copy"** on the box below to copy everything at once.
-2.  Go back to your GitHub README edit box, delete everything inside, paste this in, and click the green **Commit changes** button.
-
-```markdown
 # CareSync
 
 **Premium senior health and medication companion.**
@@ -145,8 +136,8 @@ All tables have Row Level Security enabled. Sandbox fallback switches database o
 ## Local Development
 
 ```bash
-git clone https://github.com/digitalshivraj/CareSync
-cd CareSync
+git clone https://github.com/digitalshivraj/caresync-senior-app
+cd caresync-senior-app
 ```
 
 The application runs instantly in **Local Sandbox Mode** using local storage cache if no Firebase configuration keys are populated in `firebase-config.js`.
@@ -195,4 +186,3 @@ CareSync
 ---
 
 *Built by [@digitalshivraj](https://github.com/digitalshivraj)*
-```
